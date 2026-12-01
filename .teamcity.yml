@@ -64,7 +64,7 @@ jobs:
               -a "%APP_NAME%" \
               -t "%APP_GROUP%" \
               -v "%build.number%" \
-              -e "TEST" \
+              -e "test" \
               -s "%TRACK_URL%" \
               --token "${TRACK_TOKEN}" \
               --commit-id "%build.vcs.number%" \
