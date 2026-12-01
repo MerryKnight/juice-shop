@@ -77,3 +77,5 @@ jobs:
         docker-image: registry.appsec.global/appsec-track/track-cli:4.10.0
     integrations:
       - Docker: PROJECT_EXT_4
+    dependencies:
+      - Job1
