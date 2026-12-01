@@ -66,7 +66,7 @@ jobs:
               -v "%build.number%" \
               -e "test" \
               -s "%TRACK_URL%" \
-              --token "${TRACK_TOKEN}" \
+              --token "%TRACK_TOKEN%" \
               --commit-id "%build.vcs.number%" \
               --commit-url "%vcsroot.url%/commit/%build.vcs.number%" \
               --sbom-output-file "$(pwd)/sbom.json" \
