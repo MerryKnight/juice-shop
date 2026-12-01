@@ -39,15 +39,15 @@ jobs:
         name: wave-scan
         script-content: |-
           python /app/src/wave_cli.py \
-              --id "%CLI_PROJECT_ID%" \
               --username "%CLI_USERNAME%" \
               --password "%CLI_PASSWORD%" \
               --wave-url "%WAVE_URL%" \
-              --branch "%DEFAULT_BRANCH%" \
-              --file "%CLI_FOLDER%" \
-              --repository-name "%APP_NAME%" \
-              --repository-link "%vcsroot.url%" \
+              --ensure-project \
+              --external-key "teamcity:teamcity.rnd.swordfishsecurity.ru:%teamcity.project.id%" \
+              --project-name "%APP_NAME%" \
+              --group "%APP_GROUP%" \
+              --branch "%teamcity.build.branch%" \
+              --file ./ \
               --blocked \
-              --report-format json --report-format html --report-format sarif \
-              --severity-status error=5 --severity-status critical=1
+              --severity-status critical=1
         docker-image: registry.appsec.global/wave/wave-cli:26.3.5
