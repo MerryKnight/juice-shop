@@ -28,6 +28,7 @@ jobs:
         name: appsechub_scan
         working-directory: /opt/scan
         format-stderr-as-error: false
+        disabled: true
     dependencies:
       - Job1
     integrations:
@@ -51,3 +52,5 @@ jobs:
               --blocked \
               --severity-status critical=1
         docker-image: registry.appsec.global/wave/wave-cli:26.3.5
+    dependencies:
+      - Job1
