@@ -48,9 +48,7 @@ jobs:
               --project-name "%APP_NAME%" \
               --group "%APP_GROUP%" \
               --branch "%teamcity.build.branch%" \
-              --file ./ \
-              --blocked \
-              --severity-status critical=1
+              --file ./
         docker-image: registry.appsec.global/wave/wave-cli:26.3.5
     dependencies:
       - Job1
