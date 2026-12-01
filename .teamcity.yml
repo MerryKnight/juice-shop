@@ -54,3 +54,26 @@ jobs:
       - Job1
     integrations:
       - Docker: PROJECT_EXT_4
+  Job4:
+    name: Job 4
+    steps:
+      - type: script
+        name: track-scan
+        script-content: |-
+          /app/appsec-track-cli scan \
+              -a "%APP_NAME%" \
+              -t "%APP_GROUP%" \
+              -v "%build.number%" \
+              -e "TEST" \
+              -s "%TRACK_URL%" \
+              --token "${TRACK_TOKEN}" \
+              --commit-id "%build.vcs.number%" \
+              --commit-url "%vcsroot.url%/commit/%build.vcs.number%" \
+              --sbom-output-file "$(pwd)/sbom.json" \
+              --cache-dir "$(pwd)/.track-cache" \
+              --timeout 20m \
+              --no-progress \
+              fs "$(pwd)"
+        docker-image: registry.appsec.global/appsec-track/track-cli:4.10.0
+    integrations:
+      - Docker: PROJECT_EXT_4
