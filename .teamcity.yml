@@ -19,6 +19,12 @@ jobs:
 
           CODEBASE="$CODEBASE_URL;$BRANCH;$COMMIT;$CHECKOUT_PATH;$NAME"
 
+          echo "CODEBASE_URL=$CODEBASE_URL"
+          echo "BRANCH=[$BRANCH]"
+          echo "COMMIT=$COMMIT"
+          echo "NAME=$NAME"
+          [ -z "$BRANCH" ] && echo "Пустая ветка" || echo "Не пустая"
+
           python3 -m src.scan_codebase --url "%APPSECHUB_URL%" \
                   --token "%APPSECHUB_TOKEN%" \
                   --appcode juice_shop_tc \
@@ -28,7 +34,6 @@ jobs:
         name: appsechub_scan
         working-directory: /opt/scan
         format-stderr-as-error: false
-        disabled: true
     dependencies:
       - Job1
     integrations:
