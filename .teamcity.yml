@@ -35,9 +35,8 @@ jobs:
         name: appsechub_scan
         working-directory: /opt/scan
         format-stderr-as-error: false
-        disabled: true
     dependencies:
-      - Job1
+      - Kingfisher
     integrations:
       - Docker: PROJECT_EXT_4
   Job3:
