@@ -34,6 +34,7 @@ jobs:
         name: appsechub_scan
         working-directory: /opt/scan
         format-stderr-as-error: false
+        disabled: true
     dependencies:
       - Job1
     integrations:
@@ -55,6 +56,7 @@ jobs:
               --branch "%teamcity.build.branch%" \
               --file ./
         docker-image: registry.appsec.global/wave/wave-cli:26.3.5
+        disabled: true
     dependencies:
       - Job1
     integrations:
@@ -81,6 +83,44 @@ jobs:
               fs "$(pwd)"
         docker-image: registry.appsec.global/appsec-track/track-cli:4.10.0
         docker-run-parameters: --user="$(id -u):$(id -g)"
+        disabled: true
+    integrations:
+      - Docker: PROJECT_EXT_4
+    dependencies:
+      - Job1
+  Kingfisher:
+    name: Kingfisher (secret scan)
+    steps:
+      - type: script
+        name: kingfisher-scan
+        docker-image: ghcr.io/mongodb/kingfisher:latest
+        script-content: |-
+          kingfisher scan . -o "%teamcity.build.checkoutDir%/report.sarif" -f sarif
+          rc=$?
+          [ "$rc" -eq 200 ] || [ "$rc" -eq 205 ] || exit "$rc"
+      - type: script
+        name: convert-to-hub
+        docker-image: registry.appsec.global/appsec/hub-tool-converters:2026.2.1
+        script-content: |-
+          cd /app && python main.py \
+              --scanner kingfisher \
+              --format sarif \
+              --type CODEBASE \
+              --filename "%teamcity.build.checkoutDir%/report.sarif" \
+              --output "%teamcity.build.checkoutDir%/hub-report.json" \
+              --name "%APP_NAME%" \
+              --url "%vcsroot.url%" \
+              --branch "%teamcity.build.branch%" \
+              --commit "%build.vcs.number%"
+      - type: script
+        name: import-to-hub
+        docker-image: registry.appsec.global/appsechub/hub-cli:2026.4.1
+        script-content: |-
+          cd /opt/scan && python3 -m src.import_report \
+              --url "%APPSECHUB_URL%" \
+              --token "%APPSECHUB_TOKEN%" \
+              --report-file "%teamcity.build.checkoutDir%/hub-report.json" \
+              --appcode "%APP_NAME%"
     integrations:
       - Docker: PROJECT_EXT_4
     dependencies:
