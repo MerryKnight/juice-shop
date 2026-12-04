@@ -1,6 +1,6 @@
 jobs:
   Job1:
-    name: Job 1
+    name: Job_1
     steps:
       - type: script
         name: Welcome
@@ -78,8 +78,8 @@ jobs:
               --token "%TRACK_TOKEN%" \
               --commit-id "%build.vcs.number%" \
               --commit-url "%vcsroot.url%/commit/%build.vcs.number%" \
-              --sbom-output-file "%teamcity.build.tempDir%/sbom.json" \
-              --cache-dir "%teamcity.build.tempDir%/track-cache" \
+              --sbom-output-file "%system.teamcity.build.tempDir%/sbom.json" \
+              --cache-dir "%system.teamcity.build.tempDir%/track-cache" \
               --timeout 20m \
               --no-progress \
               fs "$(pwd)"
@@ -97,7 +97,7 @@ jobs:
         name: kingfisher-scan
         docker-image: ghcr.io/mongodb/kingfisher:latest
         script-content: |-
-          kingfisher scan . -o "%teamcity.build.tempDir%/report.sarif" -f sarif
+          kingfisher scan . -o "%system.teamcity.build.tempDir%/report.sarif" -f sarif
           rc=$?
           [ "$rc" -eq 200 ] || [ "$rc" -eq 205 ] || exit "$rc"
       - type: script
@@ -109,8 +109,8 @@ jobs:
               --scanner kingfisher \
               --format sarif \
               --type CODEBASE \
-              --filename "%teamcity.build.tempDir%/report.sarif" \
-              --output "%teamcity.build.tempDir%/hub-report.json" \
+              --filename "%system.teamcity.build.tempDir%/report.sarif" \
+              --output "%system.teamcity.build.tempDir%/hub-report.json" \
               --name "$APP_NAME" \
               --url "%vcsroot.url%" \
               --branch "%teamcity.build.branch%" \
@@ -123,7 +123,7 @@ jobs:
           cd /opt/scan && python3 -m src.import_report \
               --url "%APPSECHUB_URL%" \
               --token "%APPSECHUB_TOKEN%" \
-              --report-file "%teamcity.build.tempDir%/hub-report.json" \
+              --report-file "%system.teamcity.build.tempDir%/hub-report.json" \
               --appcode "$APP_NAME"
     integrations:
       - Docker: PROJECT_EXT_4
