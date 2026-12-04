@@ -59,7 +59,7 @@ jobs:
         docker-image: registry.appsec.global/wave/wave-cli:26.3.5
         disabled: true
     dependencies:
-      - Job1
+      - Job2
     integrations:
       - Docker: PROJECT_EXT_4
   Job4:
@@ -78,8 +78,8 @@ jobs:
               --token "%TRACK_TOKEN%" \
               --commit-id "%build.vcs.number%" \
               --commit-url "%vcsroot.url%/commit/%build.vcs.number%" \
-              --sbom-output-file "$(pwd)/sbom.json" \
-              --cache-dir "$(pwd)/.track-cache" \
+              --sbom-output-file "%teamcity.build.tempDir%/sbom.json" \
+              --cache-dir "%teamcity.build.tempDir%/track-cache" \
               --timeout 20m \
               --no-progress \
               fs "$(pwd)"
@@ -89,7 +89,7 @@ jobs:
     integrations:
       - Docker: PROJECT_EXT_4
     dependencies:
-      - Job1
+      - Job3
   Kingfisher:
     name: Kingfisher (secret scan)
     steps:
@@ -97,7 +97,7 @@ jobs:
         name: kingfisher-scan
         docker-image: ghcr.io/mongodb/kingfisher:latest
         script-content: |-
-          kingfisher scan . -o "%teamcity.build.checkoutDir%/report.sarif" -f sarif
+          kingfisher scan . -o "%teamcity.build.tempDir%/report.sarif" -f sarif
           rc=$?
           [ "$rc" -eq 200 ] || [ "$rc" -eq 205 ] || exit "$rc"
       - type: script
@@ -109,8 +109,8 @@ jobs:
               --scanner kingfisher \
               --format sarif \
               --type CODEBASE \
-              --filename "%teamcity.build.checkoutDir%/report.sarif" \
-              --output "%teamcity.build.checkoutDir%/hub-report.json" \
+              --filename "%teamcity.build.tempDir%/report.sarif" \
+              --output "%teamcity.build.tempDir%/hub-report.json" \
               --name "$APP_NAME" \
               --url "%vcsroot.url%" \
               --branch "%teamcity.build.branch%" \
@@ -123,7 +123,7 @@ jobs:
           cd /opt/scan && python3 -m src.import_report \
               --url "%APPSECHUB_URL%" \
               --token "%APPSECHUB_TOKEN%" \
-              --report-file "%teamcity.build.checkoutDir%/hub-report.json" \
+              --report-file "%teamcity.build.tempDir%/hub-report.json" \
               --appcode "$APP_NAME"
     integrations:
       - Docker: PROJECT_EXT_4
