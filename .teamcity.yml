@@ -15,6 +15,8 @@ jobs:
           BRANCH="%teamcity.build.branch%"
           COMMIT="%build.vcs.number%"
           CHECKOUT_PATH="/"
+          APP_NAME="$(basename "%vcsroot.url%" .git)"
+          NAME="$APP_NAME"
 
           CODEBASE="$CODEBASE_URL;$BRANCH;$COMMIT;$CHECKOUT_PATH;$NAME"
 
@@ -26,7 +28,7 @@ jobs:
 
           python3 -m src.scan_codebase --url "%APPSECHUB_URL%" \
                   --token "%APPSECHUB_TOKEN%" \
-                  --appcode juice_shop_tc \
+                  --appcode "$NAME" \
                   --codebase "$CODEBASE" \
                   --pipeline-code "CICD-template-sast" \
                   --insecure
@@ -44,13 +46,14 @@ jobs:
       - type: script
         name: wave-scan
         script-content: |-
+          APP_NAME="$(basename "%vcsroot.url%" .git)"
           python /app/src/wave_cli.py \
               --username "%CLI_USERNAME%" \
               --password "%CLI_PASSWORD%" \
               --wave-url "%WAVE_URL%" \
               --ensure-project \
               --external-key "teamcity:teamcity.rnd.swordfishsecurity.ru:%teamcity.project.id%" \
-              --project-name "%APP_NAME%" \
+              --project-name "$APP_NAME" \
               --group "%APP_GROUP%" \
               --branch "%teamcity.build.branch%" \
               --file ./
@@ -66,8 +69,9 @@ jobs:
       - type: script
         name: track-scan
         script-content: |-
+          APP_NAME="$(basename "%vcsroot.url%" .git)"
           /app/appsec-track-cli scan \
-              -a "%APP_NAME%" \
+              -a "$APP_NAME" \
               -t "%APP_GROUP%" \
               -v "%build.number%" \
               -e "test" \
@@ -101,13 +105,14 @@ jobs:
         name: convert-to-hub
         docker-image: registry.appsec.global/appsec/hub-tool-converters:2026.2.1
         script-content: |-
+          APP_NAME="$(basename "%vcsroot.url%" .git)"
           cd /app && python main.py \
               --scanner kingfisher \
               --format sarif \
               --type CODEBASE \
               --filename "%teamcity.build.checkoutDir%/report.sarif" \
               --output "%teamcity.build.checkoutDir%/hub-report.json" \
-              --name "%APP_NAME%" \
+              --name "$APP_NAME" \
               --url "%vcsroot.url%" \
               --branch "%teamcity.build.branch%" \
               --commit "%build.vcs.number%"
@@ -115,11 +120,12 @@ jobs:
         name: import-to-hub
         docker-image: registry.appsec.global/appsechub/hub-cli:2026.4.1
         script-content: |-
+          APP_NAME="$(basename "%vcsroot.url%" .git)"
           cd /opt/scan && python3 -m src.import_report \
               --url "%APPSECHUB_URL%" \
               --token "%APPSECHUB_TOKEN%" \
               --report-file "%teamcity.build.checkoutDir%/hub-report.json" \
-              --appcode "%APP_NAME%"
+              --appcode "$APP_NAME"
     integrations:
       - Docker: PROJECT_EXT_4
     dependencies:
