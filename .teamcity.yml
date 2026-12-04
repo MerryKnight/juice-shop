@@ -15,7 +15,6 @@ jobs:
           BRANCH="%teamcity.build.branch%"
           COMMIT="%build.vcs.number%"
           CHECKOUT_PATH="/"
-          NAME="juice-shop"
 
           CODEBASE="$CODEBASE_URL;$BRANCH;$COMMIT;$CHECKOUT_PATH;$NAME"
 
